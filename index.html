@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NovaTrust Finance — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --navy:#0b1426;--navy2:#111e35;--blue:#1a3a8f;--blue2:#2251c5;--blue-light:#e8f0ff;
+  --gold:#c9a84c;--white:#f8f9fc;--muted:#8892a4;--border:#e2e8f0;
+  --success:#22c55e;--error:#ef4444;--warning:#f59e0b;--info:#3b82f6;
+  --sb:260px;
+}
+html,body{height:100%;font-family:"Outfit",sans-serif;background:var(--white);color:#1a2332;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+h1,h2,h3,h4{font-family:"Playfair Display",serif;}
+a{text-decoration:none;color:inherit;}
+button,input,select,textarea{font-family:"Outfit",sans-serif;}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s;}
+#loader.out{opacity:0;visibility:hidden;}
+.ld-logo{font-family:"Playfair Display",serif;font-size:2.2rem;font-weight:700;color:var(--gold);opacity:0;animation:lf .7s ease .3s forwards;}
+.ld-logo em{font-style:italic;color:#fff;}
+.ld-sub{font-size:.65rem;color:rgba(255,255,255,.3);letter-spacing:.2em;text-transform:uppercase;margin-top:.3rem;opacity:0;animation:lf .5s ease .5s forwards;}
+.ld-bar-w{width:200px;height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-top:1.5rem;opacity:0;animation:lf .5s ease .6s forwards;}
+.ld-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--blue2));width:0;animation:lb 1.8s ease .8s forwards;}
+@keyframes lf{to{opacity:1;}}
+@keyframes lb{0%{width:0}70%{width:80%}100%{width:100%}}
+
+/* LOGIN */
+#login-page{position:fixed;inset:0;z-index:500;background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 60%,var(--navy2) 100%);display:flex;align-items:center;justify-content:center;}
+.login-box{background:#fff;border-radius:16px;padding:2.5rem;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+.login-logo{font-family:"Playfair Display",serif;font-size:1.6rem;font-weight:700;color:var(--blue2);text-align:center;margin-bottom:.3rem;}
+.login-logo em{font-style:italic;color:var(--navy);}
+.login-sub{font-size:.72rem;color:var(--muted);text-align:center;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2rem;}
+.f-group{margin-bottom:1rem;}
+.f-group label{font-size:.68rem;color:#64748b;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.35rem;font-weight:600;}
+.f-input{width:100%;padding:.72rem 1rem;background:#f8f9fc;border:1px solid var(--border);border-radius:8px;color:var(--navy);font-size:.88rem;outline:none;transition:border-color .2s;}
+.f-input:focus{border-color:var(--blue2);background:#fff;}
+.btn-login{width:100%;padding:.82rem;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer;margin-top:.5rem;transition:all .25s;}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,58,143,.3);}
+.login-alert{padding:.65rem .9rem;border-radius:6px;font-size:.78rem;margin-bottom:.9rem;display:none;}
+.login-alert.show{display:block;}
+.login-alert.error{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:var(--error);}
+
+/* APP */
+#app{display:flex;height:100vh;display:none;}
+
+/* SIDEBAR */
+.sb{width:var(--sb);background:#fff;border-right:1px solid var(--border);position:fixed;top:0;left:0;bottom:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto;transition:transform .3s;}
+.sb-logo{padding:1.3rem 1.5rem;border-bottom:1px solid var(--border);font-family:"Playfair Display",serif;font-size:1.35rem;font-weight:700;color:var(--blue2);flex-shrink:0;}
+.sb-logo em{font-style:italic;color:var(--navy);}
+.sb-logo small{display:block;font-family:"Outfit",sans-serif;font-size:.58rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:.1rem;}
+.sb-admin{padding:.9rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.65rem;flex-shrink:0;}
+.sb-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.78rem;flex-shrink:0;}
+.sb-admin-name{font-size:.82rem;font-weight:600;color:var(--navy);}
+.sb-admin-role{font-size:.68rem;color:var(--muted);}
+.sb-nav{flex:1;padding:.75rem 0;}
+.sb-section{font-size:.58rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;padding:.5rem 1.5rem;margin-top:.25rem;}
+.sb-item{display:flex;align-items:center;gap:.65rem;padding:.6rem 1.5rem;color:var(--muted);font-size:.82rem;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;position:relative;}
+.sb-item:hover{color:var(--navy);background:#f8fafc;}
+.sb-item.active{color:var(--blue2);border-left-color:var(--blue2);background:var(--blue-light);}
+.sb-icon{font-size:.9rem;width:18px;text-align:center;flex-shrink:0;}
+.sb-badge{margin-left:auto;background:var(--error);color:#fff;border-radius:10px;font-size:.55rem;font-weight:700;padding:.1rem .4rem;display:none;}
+.sb-badge.on{display:inline;}
+.sb-logout{padding:1rem 1.5rem;border-top:1px solid var(--border);flex-shrink:0;}
+.logout-btn{width:100%;padding:.6rem;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);border-radius:6px;color:var(--error);font-size:.78rem;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{background:rgba(239,68,68,.12);}
+
+/* MAIN */
+.main{margin-left:var(--sb);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{padding:.8rem 1.8rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem;background:#fff;position:sticky;top:0;z-index:50;}
+.topbar-title{font-family:"Playfair Display",serif;font-size:1.2rem;font-weight:600;flex:1;color:var(--navy);}
+.topbar-date{font-size:.75rem;color:var(--muted);}
+.content{padding:1.8rem;flex:1;}
+
+/* PANELS */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;margin-bottom:1.8rem;}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:1.3rem;position:relative;overflow:hidden;}
+.stat-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.blue::before{background:linear-gradient(90deg,var(--blue),var(--blue2));}
+.stat-card.green::before{background:linear-gradient(90deg,#16a34a,#22c55e);}
+.stat-card.gold::before{background:linear-gradient(90deg,#b45309,var(--gold));}
+.stat-card.red::before{background:linear-gradient(90deg,#b91c1c,#ef4444);}
+.stat-card.purple::before{background:linear-gradient(90deg,#7c3aed,#8b5cf6);}
+.stat-icon{font-size:1.4rem;margin-bottom:.6rem;}
+.stat-val{font-family:"Playfair Display",serif;font-size:1.6rem;font-weight:700;color:var(--navy);}
+.stat-label{font-size:.72rem;color:var(--muted);margin-top:.2rem;}
+
+/* TABLES */
+.card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:1.5rem;}
+.card-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:.92rem;font-weight:600;color:var(--navy);}
+.card-actions{display:flex;gap:.5rem;}
+.search-input{padding:.45rem .85rem;border:1px solid var(--border);border-radius:6px;font-size:.8rem;outline:none;width:220px;}
+.search-input:focus{border-color:var(--blue2);}
+table{width:100%;border-collapse:collapse;}
+th{padding:.75rem 1rem;text-align:left;font-size:.65rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:.75rem 1rem;font-size:.8rem;color:#374151;border-bottom:1px solid #f8fafc;white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafbff;}
+.badge{display:inline-flex;align-items:center;padding:.22rem .65rem;border-radius:20px;font-size:.68rem;font-weight:600;}
+.badge.pending{background:#fef3c7;color:#92400e;}
+.badge.approved{background:#dcfce7;color:#166534;}
+.badge.active{background:#dcfce7;color:#166534;}
+.badge.rejected{background:#fee2e2;color:#991b1b;}
+.badge.verified{background:#dcfce7;color:#166534;}
+.badge.unverified{background:#f1f5f9;color:#64748b;}
+.badge.suspended{background:#fee2e2;color:#991b1b;}
+.badge.completed{background:#dcfce7;color:#166534;}
+.badge.processing{background:#dbeafe;color:#1e40af;}
+.btn-sm{padding:.3rem .75rem;border-radius:5px;font-size:.72rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;font-family:"Outfit",sans-serif;}
+.btn-approve{background:#dcfce7;color:#166534;}
+.btn-approve:hover{background:#bbf7d0;}
+.btn-reject{background:#fee2e2;color:#991b1b;}
+.btn-reject:hover{background:#fecaca;}
+.btn-view{background:var(--blue-light);color:var(--blue2);}
+.btn-view:hover{background:#d0e0ff;}
+.btn-add{background:#dcfce7;color:#166534;}
+.btn-remove{background:#fee2e2;color:#991b1b;}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;}
+.btn-primary:hover{opacity:.9;}
+.empty-state{text-align:center;padding:3rem 2rem;color:var(--muted);}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.2);}
+.modal-header{padding:1.3rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.modal-title{font-size:1rem;font-weight:600;color:var(--navy);}
+.modal-close{background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--muted);width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;transition:background .2s;}
+.modal-close:hover{background:#f1f5f9;}
+.modal-body{padding:1.5rem;}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.75rem;justify-content:flex-end;}
+.m-input{width:100%;padding:.7rem .9rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;outline:none;margin-bottom:.9rem;transition:border-color .2s;}
+.m-input:focus{border-color:var(--blue2);}
+.m-label{font-size:.68rem;color:#64748b;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:.3rem;font-weight:600;}
+.m-select{width:100%;padding:.7rem .9rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;outline:none;margin-bottom:.9rem;background:#fff;}
+.m-textarea{width:100%;padding:.7rem .9rem;border:1px solid var(--border);border-radius:8px;font-size:.85rem;outline:none;margin-bottom:.9rem;resize:vertical;min-height:80px;}
+.m-alert{padding:.65rem .85rem;border-radius:6px;font-size:.78rem;margin-bottom:.9rem;display:none;}
+.m-alert.show{display:block;}
+.m-alert.success{background:#dcfce7;color:#166534;border:1px solid #bbf7d0;}
+.m-alert.error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;}
+
+/* CHAT */
+.chat-layout{display:grid;grid-template-columns:280px 1fr;gap:0;height:calc(100vh - 140px);background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.chat-list{border-right:1px solid var(--border);overflow-y:auto;}
+.chat-list-header{padding:.9rem 1rem;border-bottom:1px solid var(--border);font-size:.82rem;font-weight:600;color:var(--navy);}
+.chat-user-item{padding:.85rem 1rem;border-bottom:1px solid #f8fafc;cursor:pointer;transition:background .2s;display:flex;align-items:center;gap:.65rem;}
+.chat-user-item:hover{background:#f8fafc;}
+.chat-user-item.active{background:var(--blue-light);}
+.cu-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:.78rem;flex-shrink:0;}
+.cu-name{font-size:.82rem;font-weight:600;color:var(--navy);}
+.cu-preview{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;}
+.cu-unread{margin-left:auto;background:var(--blue2);color:#fff;border-radius:10px;font-size:.6rem;font-weight:700;padding:.15rem .4rem;}
+.chat-main{display:flex;flex-direction:column;}
+.chat-header{padding:.9rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.65rem;flex-shrink:0;}
+.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.65rem;background:#f8f9fc;}
+.msg{display:flex;flex-direction:column;max-width:75%;}
+.msg.admin{align-self:flex-end;align-items:flex-end;}
+.msg.user{align-self:flex-start;align-items:flex-start;}
+.bubble{padding:.65rem .9rem;border-radius:12px;font-size:.82rem;line-height:1.6;word-break:break-word;}
+.msg.admin .bubble{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-radius:12px 12px 2px 12px;}
+.msg.user .bubble{background:#fff;color:#374151;border:1px solid var(--border);border-radius:12px 12px 12px 2px;}
+.msg.user .bubble.code-bubble{background:#f0fdf4;border-color:#bbf7d0;font-family:monospace;white-space:pre-line;}
+.msg-time{font-size:.6rem;color:var(--muted);margin-top:.18rem;}
+.msg-copy{background:none;border:none;cursor:pointer;font-size:.65rem;color:var(--muted);padding:.1rem .3rem;border-radius:3px;margin-left:.25rem;transition:all .2s;}
+.msg-copy:hover{background:rgba(0,0,0,.05);color:var(--navy);}
+.chat-input-area{padding:.85rem 1rem;border-top:1px solid var(--border);display:flex;gap:.6rem;flex-shrink:0;}
+.chat-input{flex:1;padding:.65rem .9rem;border:1px solid var(--border);border-radius:8px;font-size:.83rem;outline:none;resize:none;}
+.chat-input:focus{border-color:var(--blue2);}
+.chat-send{padding:.65rem 1rem;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600;white-space:nowrap;}
+.gen-code-btn{padding:.45rem .9rem;background:var(--blue-light);color:var(--blue2);border:1px solid rgba(34,81,197,.2);border-radius:6px;font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.gen-code-btn:hover{background:#d0e0ff;}
+.no-chat{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);}
+.no-chat-icon{font-size:2.5rem;margin-bottom:.75rem;}
+
+/* TOAST */
+#toasts{position:fixed;top:1.2rem;right:1.2rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;}
+.toast{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.8rem 1.1rem;box-shadow:0 8px 24px rgba(0,0,0,.1);display:flex;align-items:center;gap:.65rem;min-width:280px;animation:toastIn .3s ease;font-size:.82rem;}
+.toast.success{border-left:3px solid var(--success);}
+.toast.error{border-left:3px solid var(--error);}
+.toast.info{border-left:3px solid var(--info);}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* USER DETAIL */
+.user-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.ud-field{background:#f8f9fc;border-radius:8px;padding:.75rem;}
+.ud-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;}
+.ud-val{font-size:.85rem;font-weight:600;color:var(--navy);}
+
+/* DOC PREVIEW */
+.doc-preview{width:100%;border-radius:8px;border:1px solid var(--border);overflow:hidden;margin-bottom:.75rem;}
+.doc-preview img{width:100%;height:200px;object-fit:contain;background:#f8f9fc;}
+
+@media(max-width:900px){
+  .sb{transform:translateX(-100%);}
+  .sb.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .chat-layout{grid-template-columns:1fr;height:auto;}
+  .chat-list{height:200px;border-right:none;border-bottom:1px solid var(--border);}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ld-logo">Nova<em>Trust</em></div>
+  <div class="ld-sub">Admin Panel</div>
+  <div class="ld-bar-w"><div class="ld-bar"></div></div>
+</div>
+
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">Nova<em>Trust</em></div>
+    <div class="login-sub">Admin Panel</div>
+    <div class="login-alert" id="login-alert"></div>
+    <div class="f-group"><label>Username</label><input class="f-input" id="l-user" placeholder="Enter admin username" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <div class="f-group"><label>Password</label><input class="f-input" id="l-pass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="btn-login" id="l-btn" onclick="doLogin()">Sign In to Admin Panel</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div id="app">
+  <div class="sb" id="sb">
+    <div class="sb-logo">Nova<em>Trust</em><small>Admin Panel</small></div>
+    <div class="sb-admin"><div class="sb-av" id="sb-av">A</div><div><div class="sb-admin-name" id="sb-name">Admin</div><div class="sb-admin-role">Administrator</div></div></div>
+    <div class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="sb-item active" onclick="nav('dashboard')"><span class="sb-icon">📊</span>Dashboard</div>
+      <div class="sb-item" onclick="nav('users')"><span class="sb-icon">👥</span>Users</div>
+      <div class="sb-item" onclick="nav('deposits')"><span class="sb-icon">💰</span>Deposits<span class="sb-badge" id="b-dep">0</span></div>
+      <div class="sb-item" onclick="nav('withdrawals')"><span class="sb-icon">🏧</span>Withdrawals<span class="sb-badge" id="b-wd">0</span></div>
+      <div class="sb-item" onclick="nav('kyc')"><span class="sb-icon">🪪</span>KYC Review<span class="sb-badge" id="b-kyc">0</span></div>
+      <div class="sb-item" onclick="nav('cards')"><span class="sb-icon">💳</span>Cards</div>
+      <div class="sb-item" onclick="nav('loans')"><span class="sb-icon">💵</span>Loans<span class="sb-badge" id="b-loan">0</span></div>
+      <div class="sb-item" onclick="nav('irs')"><span class="sb-icon">📋</span>IRS Refund<span class="sb-badge" id="b-irs">0</span></div>
+      <div class="sb-section">Communication</div>
+      <div class="sb-item" onclick="nav('admin-chat')"><span class="sb-icon">💬</span>Admin Chat (Money)<span class="sb-badge" id="b-achat">0</span></div>
+      <div class="sb-item" onclick="nav('support-chat')"><span class="sb-icon">🎧</span>Support Chat<span class="sb-badge" id="b-schat">0</span></div>
+      <div class="sb-item" onclick="nav('tickets')"><span class="sb-icon">🎫</span>Support Tickets<span class="sb-badge" id="b-tick">0</span></div>
+      <div class="sb-item" onclick="nav('broadcast')"><span class="sb-icon">📣</span>Broadcast</div>
+      <div class="sb-section">Finance</div>
+      <div class="sb-item" onclick="nav('transactions')"><span class="sb-icon">📈</span>Transactions</div>
+      <div class="sb-item" onclick="nav('savings')"><span class="sb-icon">🏦</span>Savings</div>
+    </div>
+    <div class="sb-logout"><button class="logout-btn" onclick="doLogout()">Sign Out</button></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-date" id="topbar-date"></div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="panel active" id="p-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card blue"><div class="stat-icon">👥</div><div class="stat-val" id="s-users">0</div><div class="stat-label">Total Users</div></div>
+          <div class="stat-card green"><div class="stat-icon">💰</div><div class="stat-val" id="s-dep">$0</div><div class="stat-label">Total Deposits</div></div>
+          <div class="stat-card gold"><div class="stat-icon">🏧</div><div class="stat-val" id="s-wd">$0</div><div class="stat-label">Total Withdrawals</div></div>
+          <div class="stat-card red"><div class="stat-icon">🪪</div><div class="stat-val" id="s-kyc">0</div><div class="stat-label">Pending KYC</div></div>
+          <div class="stat-card purple"><div class="stat-icon">💵</div><div class="stat-val" id="s-loan">0</div><div class="stat-label">Pending Loans</div></div>
+          <div class="stat-card blue"><div class="stat-icon">📋</div><div class="stat-val" id="s-irs">0</div><div class="stat-label">Pending IRS</div></div>
+          <div class="stat-card green"><div class="stat-icon">🎫</div><div class="stat-val" id="s-tick">0</div><div class="stat-label">Open Tickets</div></div>
+          <div class="stat-card gold"><div class="stat-icon">💸</div><div class="stat-val" id="s-fees">$0</div><div class="stat-label">Total Fees</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+          <div class="card"><div class="card-header"><div class="card-title">Recent Users</div></div><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Account</th><th>Currency</th><th>KYC</th></tr></thead><tbody id="dash-users"></tbody></table></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Recent Transactions</div></div><div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody id="dash-txns"></tbody></table></div></div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="panel" id="p-users">
+        <div class="card">
+          <div class="card-header"><div class="card-title">All Users</div><input class="search-input" placeholder="Search users..." oninput="filterTable(this,'users-table')"/></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Account #</th><th>Currency</th><th>Balance</th><th>KYC</th><th>Status</th><th>Actions</th></tr></thead><tbody id="users-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- DEPOSITS -->
+      <div class="panel" id="p-deposits">
+        <div class="card">
+          <div class="card-header"><div class="card-title">All Deposits</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Amount</th><th>Currency</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="dep-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- WITHDRAWALS -->
+      <div class="panel" id="p-withdrawals">
+        <div class="card">
+          <div class="card-header"><div class="card-title">All Withdrawals</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Amount</th><th>Account Name</th><th>Account #</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="wd-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- KYC -->
+      <div class="panel" id="p-kyc">
+        <div class="card">
+          <div class="card-header"><div class="card-title">KYC Submissions</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Document</th><th>SSN</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="kyc-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- CARDS -->
+      <div class="panel" id="p-cards">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Virtual Cards</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Card Holder</th><th>Card Number</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="cards-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- LOANS -->
+      <div class="panel" id="p-loans">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Loan Applications</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Duration</th><th>Purpose</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="loans-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- IRS -->
+      <div class="panel" id="p-irs">
+        <div class="card">
+          <div class="card-header"><div class="card-title">IRS Tax Refund Requests</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Full Name</th><th>SSN</th><th>ID.me Email</th><th>Country</th><th>Status</th><th>Actions</th></tr></thead><tbody id="irs-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ADMIN CHAT -->
+      <div class="panel" id="p-admin-chat">
+        <div style="margin-bottom:1rem"><h2 style="font-size:1.2rem;color:var(--navy)">Admin Chat <span style="font-size:.75rem;color:var(--muted);font-family:Outfit,sans-serif;font-weight:400">— Money related</span></h2></div>
+        <div class="chat-layout">
+          <div class="chat-list">
+            <div class="chat-list-header">Conversations</div>
+            <div id="achat-list"></div>
+          </div>
+          <div class="chat-main" id="achat-main">
+            <div class="no-chat"><div class="no-chat-icon">💬</div><div>Select a conversation</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUPPORT CHAT -->
+      <div class="panel" id="p-support-chat">
+        <div style="margin-bottom:1rem"><h2 style="font-size:1.2rem;color:var(--navy)">Support Chat <span style="font-size:.75rem;color:var(--muted);font-family:Outfit,sans-serif;font-weight:400">— Complaints & general</span></h2></div>
+        <div class="chat-layout">
+          <div class="chat-list">
+            <div class="chat-list-header">Conversations</div>
+            <div id="schat-list"></div>
+          </div>
+          <div class="chat-main" id="schat-main">
+            <div class="no-chat"><div class="no-chat-icon">🎧</div><div>Select a conversation</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TICKETS -->
+      <div class="panel" id="p-tickets">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Support Tickets</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Title</th><th>Priority</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="tickets-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- BROADCAST -->
+      <div class="panel" id="p-broadcast">
+        <div class="card" style="max-width:600px">
+          <div class="card-header"><div class="card-title">Send Broadcast</div></div>
+          <div style="padding:1.5rem">
+            <div class="m-alert" id="bc-alert"></div>
+            <label class="m-label">Title</label>
+            <input class="m-input" id="bc-title" placeholder="Broadcast title"/>
+            <label class="m-label">Message</label>
+            <textarea class="m-textarea" id="bc-msg" rows="5" placeholder="Write your message to all users..."></textarea>
+            <button class="btn-sm btn-primary" style="padding:.7rem 1.5rem;font-size:.85rem" onclick="sendBroadcast()">Send to All Users</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSACTIONS -->
+      <div class="panel" id="p-transactions">
+        <div class="card">
+          <div class="card-header"><div class="card-title">All Transactions</div><input class="search-input" placeholder="Search..." oninput="filterTable(this,'txn-table')"/></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Type</th><th>Amount</th><th>Currency</th><th>Status</th><th>Description</th><th>Date</th></tr></thead><tbody id="txn-table"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- SAVINGS -->
+      <div class="panel" id="p-savings">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Savings Investments</div></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>User</th><th>Plan</th><th>Amount</th><th>Interest</th><th>Status</th><th>Matures</th></tr></thead><tbody id="savings-table"></tbody></table></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-user"><div class="modal"><div class="modal-header"><div class="modal-title" id="mu-title">User Details</div><button class="modal-close" onclick="closeModal('modal-user')">✕</button></div><div class="modal-body" id="mu-body"></div></div></div>
+<div class="modal-overlay" id="modal-action"><div class="modal"><div class="modal-header"><div class="modal-title" id="ma-title">Action</div><button class="modal-close" onclick="closeModal('modal-action')">✕</button></div><div class="modal-body"><div class="m-alert" id="ma-alert"></div><div id="ma-body"></div></div><div class="modal-footer"><button class="btn-sm btn-primary" id="ma-confirm" onclick="execAction()" style="padding:.55rem 1.2rem;font-size:.82rem">Confirm</button><button class="btn-sm" onclick="closeModal('modal-action')" style="background:#f1f5f9;color:#64748b;padding:.55rem 1.2rem;font-size:.82rem">Cancel</button></div></div></div>
+<div class="modal-overlay" id="modal-kyc"><div class="modal" style="max-width:700px"><div class="modal-header"><div class="modal-title">KYC Documents</div><button class="modal-close" onclick="closeModal('modal-kyc')">✕</button></div><div class="modal-body" id="kyc-body"></div><div class="modal-footer"><button class="btn-sm btn-approve" id="kyc-approve-btn" onclick="kycAction('approved')" style="padding:.55rem 1.2rem">Approve</button><button class="btn-sm btn-reject" id="kyc-reject-btn" onclick="kycAction('rejected')" style="padding:.55rem 1.2rem">Reject</button><button class="btn-sm" onclick="closeModal('modal-kyc')" style="background:#f1f5f9;color:#64748b;padding:.55rem 1.2rem">Close</button></div></div></div>
+<div class="modal-overlay" id="modal-irs"><div class="modal"><div class="modal-header"><div class="modal-title">IRS Request Details</div><button class="modal-close" onclick="closeModal('modal-irs')">✕</button></div><div class="modal-body" id="irs-body"></div><div class="modal-footer"><button class="btn-sm btn-approve" id="irs-approve-btn" onclick="irsAction('approved')" style="padding:.55rem 1.2rem">Approve</button><button class="btn-sm btn-reject" id="irs-reject-btn" onclick="irsAction('rejected')" style="padding:.55rem 1.2rem">Reject</button><button class="btn-sm" onclick="closeModal('modal-irs')" style="background:#f1f5f9;color:#64748b;padding:.55rem 1.2rem">Close</button></div></div></div>
+
+<script>
+const API='https://novas.onrender.com/api';
+let adminToken='',currentAction=null,currentKycId=null,currentIrsId=null,achatUserId=null,schatUserId=null,chatRefresh=null;
+
+// INIT
+window.addEventListener('load',()=>{
+  setTimeout(()=>{const l=document.getElementById('loader');if(l){l.style.opacity='0';l.style.visibility='hidden';setTimeout(()=>l.remove(),600);}},1500);
+  const t=localStorage.getItem('nt_admin_token');
+  if(t){adminToken=t;showApp();}
+  document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+});
+
+function H(){return{Authorization:'Bearer '+adminToken,'Content-Type':'application/json'};}
+
+// LOGIN
+async function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value;
+  if(!u||!p){showLoginAlert('Enter username and password.');return;}
+  const btn=document.getElementById('l-btn');btn.disabled=true;btn.textContent='Signing in...';
+  try{
+    const r=await fetch(`${API}/admin/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    adminToken=d.token;
+    localStorage.setItem('nt_admin_token',adminToken);
+    document.getElementById('sb-name').textContent=d.admin.username;
+    document.getElementById('sb-av').textContent=d.admin.username[0].toUpperCase();
+    showApp();
+  }catch(e){showLoginAlert(e.message||'Login failed.');}
+  finally{btn.disabled=false;btn.textContent='Sign In to Admin Panel';}
+}
+function showLoginAlert(msg){const el=document.getElementById('login-alert');el.textContent=msg;el.className='login-alert show error';}
+function showApp(){document.getElementById('login-page').style.display='none';document.getElementById('app').style.display='flex';loadDashboard();startPolling();}
+function doLogout(){localStorage.removeItem('nt_admin_token');adminToken='';location.reload();}
+
+// NAVIGATION
+function nav(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  const titles={'dashboard':'Dashboard','users':'Users','deposits':'Deposits','withdrawals':'Withdrawals','kyc':'KYC Review','cards':'Virtual Cards','loans':'Loans','irs':'IRS Tax Refund','admin-chat':'Admin Chat','support-chat':'Support Chat','tickets':'Support Tickets','broadcast':'Broadcast','transactions':'Transactions','savings':'Savings'};
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+  if(id==='dashboard')loadDashboard();
+  else if(id==='users')loadUsers();
+  else if(id==='deposits')loadDeposits();
+  else if(id==='withdrawals')loadWithdrawals();
+  else if(id==='kyc')loadKyc();
+  else if(id==='cards')loadCards();
+  else if(id==='loans')loadLoans();
+  else if(id==='irs')loadIrs();
+  else if(id==='admin-chat'){loadAdminChatList();if(chatRefresh)clearInterval(chatRefresh);chatRefresh=setInterval(()=>{if(achatUserId)loadAdminChatMsgs(achatUserId);loadAdminChatList();},3000);}
+  else if(id==='support-chat'){loadSupportChatList();if(chatRefresh)clearInterval(chatRefresh);chatRefresh=setInterval(()=>{if(schatUserId)loadSupportChatMsgs(schatUserId);loadSupportChatList();},3000);}
+  else if(id==='tickets')loadTickets();
+  else if(id==='transactions')loadTransactions();
+  else if(id==='savings')loadSavings();
+}
+
+// TOASTS
+function toast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className='toast '+type;
+  t.innerHTML=(type==='success'?'✅':type==='error'?'❌':'ℹ️')+' <span>'+msg+'</span>';
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// POLLING
+function startPolling(){setInterval(updateBadges,15000);updateBadges();}
+async function updateBadges(){
+  try{
+    const r=await fetch(`${API}/admin/dashboard`,{headers:H()});
+    const d=await r.json();
+    setBadge('b-dep',d.stats?.pending_deposits||0);
+    setBadge('b-wd',d.stats?.pending_withdrawals||0);
+    setBadge('b-kyc',d.stats?.pending_kyc||0);
+    setBadge('b-loan',d.stats?.pending_loans||0);
+    setBadge('b-irs',d.stats?.pending_irs||0);
+    setBadge('b-tick',d.stats?.open_tickets||0);
+  }catch(e){}
+  try{
+    const r=await fetch(`${API}/admin/admin-chat/unread/total`,{headers:H()});
+    const d=await r.json();setBadge('b-achat',d.unread||0);
+  }catch(e){}
+  try{
+    const r=await fetch(`${API}/admin/support-chat/unread/total`,{headers:H()});
+    const d=await r.json();setBadge('b-schat',d.unread||0);
+  }catch(e){}
+}
+function setBadge(id,val){const el=document.getElementById(id);if(el){el.textContent=val;el.className='sb-badge'+(val>0?' on':'');}}
+
+// DASHBOARD
+async function loadDashboard(){
+  try{
+    const r=await fetch(`${API}/admin/dashboard`,{headers:H()});
+    const d=await r.json();
+    const s=d.stats;
+    document.getElementById('s-users').textContent=s.total_users||0;
+    document.getElementById('s-dep').textContent='$'+(s.total_deposits||0).toLocaleString();
+    document.getElementById('s-wd').textContent='$'+(s.total_withdrawals||0).toLocaleString();
+    document.getElementById('s-kyc').textContent=s.pending_kyc||0;
+    document.getElementById('s-loan').textContent=s.pending_loans||0;
+    document.getElementById('s-irs').textContent=s.pending_irs||0;
+    document.getElementById('s-tick').textContent=s.open_tickets||0;
+    document.getElementById('s-fees').textContent='$'+(s.total_fees||0).toLocaleString();
+    const ub=document.getElementById('dash-users');
+    ub.innerHTML=(d.recent_users||[]).map(u=>`<tr><td>${esc(u.first_name)} ${esc(u.last_name)}</td><td>${esc(u.account_number)}</td><td>${u.currency}</td><td><span class="badge ${u.kyc_status}">${u.kyc_status}</span></td></tr>`).join('');
+    const tb=document.getElementById('dash-txns');
+    tb.innerHTML=(d.recent_transactions||[]).map(t=>`<tr><td>${esc(t.first_name)} ${esc(t.last_name)}</td><td>${t.type}</td><td>$${parseFloat(t.amount).toFixed(2)}</td><td><span class="badge ${t.status}">${t.status}</span></td></tr>`).join('');
+  }catch(e){console.error(e);}
+}
+
+// USERS
+async function loadUsers(){
+  try{
+    const r=await fetch(`${API}/admin/users`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('users-table');
+    tb.innerHTML=(d.users||[]).map(u=>`<tr>
+      <td>${esc(u.first_name)} ${esc(u.last_name)}</td>
+      <td>${esc(u.email)}</td>
+      <td>${esc(u.account_number)}</td>
+      <td>${u.currency}</td>
+      <td>${u.currency_symbol}${parseFloat(u.balance).toFixed(2)}</td>
+      <td><span class="badge ${u.kyc_status}">${u.kyc_status}</span></td>
+      <td><span class="badge ${u.is_active?'active':'suspended'}">${u.is_active?'Active':'Suspended'}</span></td>
+      <td style="display:flex;gap:.3rem;flex-wrap:wrap">
+        <button class="btn-sm btn-view" onclick="viewUser(${u.id})">View</button>
+        <button class="btn-sm btn-add" onclick="adjustBalance(${u.id},'${esc(u.first_name)} ${esc(u.last_name)}','${u.currency_symbol}','add')">+</button>
+        <button class="btn-sm btn-remove" onclick="adjustBalance(${u.id},'${esc(u.first_name)} ${esc(u.last_name)}','${u.currency_symbol}','remove')">-</button>
+        <button class="btn-sm ${u.is_active?'btn-reject':'btn-approve'}" onclick="toggleUser(${u.id},${!u.is_active})">${u.is_active?'Suspend':'Activate'}</button>
+      </td>
+    </tr>`).join('')||'<tr><td colspan="8" class="empty-state">No users found.</td></tr>';
+  }catch(e){}
+}
+
+async function viewUser(id){
+  try{
+    const r=await fetch(`${API}/admin/users/${id}`,{headers:H()});
+    const d=await r.json();const u=d.user;
+    document.getElementById('mu-title').textContent=`${u.first_name} ${u.last_name}`;
+    document.getElementById('mu-body').innerHTML=`
+      <div class="user-detail-grid">
+        <div class="ud-field"><div class="ud-label">Full Name</div><div class="ud-val">${esc(u.first_name)} ${u.middle_name?esc(u.middle_name)+' ':''} ${esc(u.last_name)}</div></div>
+        <div class="ud-field"><div class="ud-label">Email</div><div class="ud-val">${esc(u.email)}</div></div>
+        <div class="ud-field"><div class="ud-label">Account Number</div><div class="ud-val">${esc(u.account_number)}</div></div>
+        <div class="ud-field"><div class="ud-label">Balance</div><div class="ud-val">${u.currency_symbol}${parseFloat(u.balance).toFixed(2)}</div></div>
+        <div class="ud-field"><div class="ud-label">Currency</div><div class="ud-val">${u.currency}</div></div>
+        <div class="ud-field"><div class="ud-label">Account Type</div><div class="ud-val">${u.account_type}</div></div>
+        <div class="ud-field"><div class="ud-label">KYC Status</div><div class="ud-val"><span class="badge ${u.kyc_status}">${u.kyc_status}</span></div></div>
+        <div class="ud-field"><div class="ud-label">Phone</div><div class="ud-val">${esc(u.phone||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Country</div><div class="ud-val">${esc(u.country||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Referral Code</div><div class="ud-val">${esc(u.referral_code||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Joined</div><div class="ud-val">${fmtD(u.created_at)}</div></div>
+        <div class="ud-field"><div class="ud-label">Status</div><div class="ud-val"><span class="badge ${u.is_active?'active':'suspended'}">${u.is_active?'Active':'Suspended'}</span></div></div>
+      </div>
+      <h4 style="font-size:.85rem;margin-bottom:.75rem;color:var(--navy)">Recent Transactions</h4>
+      <table><thead><tr><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${(d.transactions||[]).slice(0,8).map(t=>`<tr><td>${t.type}</td><td>${u.currency_symbol}${parseFloat(t.amount).toFixed(2)}</td><td><span class="badge ${t.status}">${t.status}</span></td><td>${fmtD(t.created_at)}</td></tr>`).join('')}</tbody></table>
+    `;
+    openModal('modal-user');
+  }catch(e){}
+}
+
+function adjustBalance(userId,name,sym,action){
+  currentAction={type:'balance',userId,action};
+  document.getElementById('ma-title').textContent=(action==='add'?'Add Funds to ':'Remove Funds from ')+name;
+  document.getElementById('ma-body').innerHTML=`
+    <label class="m-label">Amount (${sym})</label>
+    <input class="m-input" id="a-amount" type="number" placeholder="Enter amount" min="1"/>
+    <label class="m-label">Note (optional)</label>
+    <input class="m-input" id="a-note" placeholder="Reason or note"/>
+  `;
+  openModal('modal-action');
+}
+
+async function toggleUser(id,active){
+  try{
+    await fetch(`${API}/admin/users/${id}/status`,{method:'PUT',headers:H(),body:JSON.stringify({is_active:active})});
+    toast(active?'User activated':'User suspended','success');
+    loadUsers();
+  }catch(e){toast('Failed','error');}
+}
+
+// DEPOSITS
+async function loadDeposits(){
+  try{
+    const r=await fetch(`${API}/admin/deposits`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('dep-table');
+    tb.innerHTML=(d.deposits||[]).map(dep=>`<tr>
+      <td>${esc(dep.first_name)} ${esc(dep.last_name)}<br><span style="font-size:.7rem;color:var(--muted)">${esc(dep.account_number)}</span></td>
+      <td>${dep.currency_symbol}${parseFloat(dep.amount).toFixed(2)}</td>
+      <td>${dep.currency}</td>
+      <td><span class="badge ${dep.status}">${dep.status}</span></td>
+      <td>${fmtD(dep.created_at)}</td>
+      <td>${dep.status==='pending'?`<button class="btn-sm btn-approve" onclick="depAction(${dep.id},'approved')">Approve</button> <button class="btn-sm btn-reject" onclick="depAction(${dep.id},'rejected')">Reject</button>`:'<span style="color:var(--muted);font-size:.75rem">Done</span>'}</td>
+    </tr>`).join('')||'<tr><td colspan="6" class="empty-state">No deposits.</td></tr>';
+  }catch(e){}
+}
+
+function depAction(id,action){
+  currentAction={type:'deposit',id,action};
+  document.getElementById('ma-title').textContent=(action==='approved'?'Approve':'Reject')+' Deposit';
+  document.getElementById('ma-body').innerHTML=`<label class="m-label">Note (optional)</label><input class="m-input" id="a-note" placeholder="Admin note"/>`;
+  openModal('modal-action');
+}
+
+// WITHDRAWALS
+async function loadWithdrawals(){
+  try{
+    const r=await fetch(`${API}/admin/withdrawals`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('wd-table');
+    tb.innerHTML=(d.withdrawals||[]).map(w=>`<tr>
+      <td>${esc(w.first_name)} ${esc(w.last_name)}<br><span style="font-size:.7rem;color:var(--muted)">${esc(w.account_number)}</span></td>
+      <td>${w.currency_symbol||'$'}${parseFloat(w.amount).toFixed(2)}</td>
+      <td>${esc(w.account_name||'-')}</td>
+      <td>${esc(w.account_number||'-')}</td>
+      <td><span class="badge ${w.status}">${w.status}</span></td>
+      <td>${fmtD(w.created_at)}</td>
+      <td>${w.status==='pending'?`<button class="btn-sm btn-approve" onclick="wdAction(${w.id},'approved')">Approve</button> <button class="btn-sm btn-reject" onclick="wdAction(${w.id},'rejected')">Reject</button>`:'<span style="color:var(--muted);font-size:.75rem">Done</span>'}</td>
+    </tr>`).join('')||'<tr><td colspan="7" class="empty-state">No withdrawals.</td></tr>';
+  }catch(e){}
+}
+
+function wdAction(id,action){
+  currentAction={type:'withdrawal',id,action};
+  document.getElementById('ma-title').textContent=(action==='approved'?'Approve':'Reject')+' Withdrawal';
+  document.getElementById('ma-body').innerHTML=`<label class="m-label">Note (optional)</label><input class="m-input" id="a-note" placeholder="Admin note"/>`;
+  openModal('modal-action');
+}
+
+// KYC
+async function loadKyc(){
+  try{
+    const r=await fetch(`${API}/admin/kyc`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('kyc-table');
+    tb.innerHTML=(d.submissions||[]).map(k=>`<tr>
+      <td>${esc(k.first_name)} ${esc(k.last_name)}</td>
+      <td>${esc(k.email)}</td>
+      <td>${esc(k.document_type||'-')}</td>
+      <td>${esc(k.ssn||'-')}</td>
+      <td><span class="badge ${k.status}">${k.status}</span></td>
+      <td>${fmtD(k.submitted_at)}</td>
+      <td><button class="btn-sm btn-view" onclick="viewKyc(${k.id})">Review</button></td>
+    </tr>`).join('')||'<tr><td colspan="7" class="empty-state">No KYC submissions.</td></tr>';
+  }catch(e){}
+}
+
+async function viewKyc(id){
+  currentKycId=id;
+  try{
+    const r=await fetch(`${API}/admin/kyc`,{headers:H()});
+    const d=await r.json();
+    const k=d.submissions.find(s=>s.id===id);
+    if(!k)return;
+    document.getElementById('kyc-body').innerHTML=`
+      <div class="user-detail-grid">
+        <div class="ud-field"><div class="ud-label">Full Name</div><div class="ud-val">${esc(k.full_name||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Email</div><div class="ud-val">${esc(k.email||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Phone</div><div class="ud-val">${esc(k.phone||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Gender</div><div class="ud-val">${esc(k.gender||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Date of Birth</div><div class="ud-val">${k.date_of_birth?new Date(k.date_of_birth).toDateString():'-'}</div></div>
+        <div class="ud-field"><div class="ud-label">SSN</div><div class="ud-val">${esc(k.ssn||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Employment</div><div class="ud-val">${esc(k.employment_type||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Income Range</div><div class="ud-val">${esc(k.income_range||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Address</div><div class="ud-val">${esc(k.address_line||'-')}, ${esc(k.city||'-')}, ${esc(k.state||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Nationality</div><div class="ud-val">${esc(k.nationality||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Next of Kin</div><div class="ud-val">${esc(k.next_of_kin_name||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Document Type</div><div class="ud-val">${esc(k.document_type||'-')}</div></div>
+      </div>
+      ${k.doc_front?`<p style="font-size:.75rem;color:var(--muted);margin-bottom:.5rem">Front of Document:</p><div class="doc-preview"><img src="${k.doc_front}" alt="Doc Front"/></div>`:''}
+      ${k.doc_back?`<p style="font-size:.75rem;color:var(--muted);margin-bottom:.5rem">Back of Document:</p><div class="doc-preview"><img src="${k.doc_back}" alt="Doc Back"/></div>`:''}
+      ${k.doc_photo?`<p style="font-size:.75rem;color:var(--muted);margin-bottom:.5rem">Passport Photo:</p><div class="doc-preview"><img src="${k.doc_photo}" alt="Photo"/></div>`:''}
+      <label class="m-label" style="margin-top:.75rem">Note (optional)</label>
+      <input class="m-input" id="kyc-note" placeholder="Reason if rejecting"/>
+      <div id="kyc-msg" class="m-alert"></div>
+    `;
+    openModal('modal-kyc');
+  }catch(e){}
+}
+
+async function kycAction(action){
+  const note=document.getElementById('kyc-note')?.value||'';
+  try{
+    const r=await fetch(`${API}/admin/kyc/${currentKycId}`,{method:'PUT',headers:H(),body:JSON.stringify({action,note})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    const msg=document.getElementById('kyc-msg');
+    msg.textContent=(action==='approved'?'✅ KYC Approved':'❌ KYC Rejected');
+    msg.className='m-alert show '+(action==='approved'?'success':'error');
+    toast(action==='approved'?'KYC Approved':'KYC Rejected',action==='approved'?'success':'error');
+    setTimeout(()=>{closeModal('modal-kyc');loadKyc();},1200);
+  }catch(e){toast('Failed','error');}
+}
+
+// CARDS
+async function loadCards(){
+  try{
+    const r=await fetch(`${API}/admin/cards`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('cards-table');
+    tb.innerHTML=(d.cards||[]).map(c=>`<tr>
+      <td>${esc(c.first_name)} ${esc(c.last_name)}</td>
+      <td>${esc(c.card_holder)}</td>
+      <td>${esc(c.card_number)}</td>
+      <td>${esc(c.expiry)}</td>
+      <td><span class="badge ${c.status}">${c.status}</span></td>
+      <td>${c.status==='pending'?`<button class="btn-sm btn-approve" onclick="cardAction(${c.id},'active')">Activate</button>`:'<span style="color:var(--muted);font-size:.75rem">Active</span>'}</td>
+    </tr>`).join('')||'<tr><td colspan="6" class="empty-state">No cards.</td></tr>';
+  }catch(e){}
+}
+
+async function cardAction(id,status){
+  try{
+    await fetch(`${API}/admin/cards/${id}`,{method:'PUT',headers:H(),body:JSON.stringify({status})});
+    toast('Card updated','success');loadCards();
+  }catch(e){toast('Failed','error');}
+}
+
+// LOANS
+async function loadLoans(){
+  try{
+    const r=await fetch(`${API}/admin/loans`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('loans-table');
+    tb.innerHTML=(d.loans||[]).map(l=>`<tr>
+      <td>${esc(l.first_name)} ${esc(l.last_name)}</td>
+      <td>${esc(l.loan_type)}</td>
+      <td>${l.currency_symbol}${parseFloat(l.amount).toFixed(2)}</td>
+      <td>${l.duration_months} months</td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${esc(l.purpose||'-')}</td>
+      <td><span class="badge ${l.status}">${l.status}</span></td>
+      <td>${fmtD(l.created_at)}</td>
+      <td>${l.status==='pending'?`<button class="btn-sm btn-approve" onclick="loanAction(${l.id},'active')">Approve</button> <button class="btn-sm btn-reject" onclick="loanAction(${l.id},'rejected')">Reject</button>`:'<span style="color:var(--muted);font-size:.75rem">Done</span>'}</td>
+    </tr>`).join('')||'<tr><td colspan="8" class="empty-state">No loans.</td></tr>';
+  }catch(e){}
+}
+
+function loanAction(id,action){
+  currentAction={type:'loan',id,action};
+  document.getElementById('ma-title').textContent=(action==='active'?'Approve':'Reject')+' Loan';
+  document.getElementById('ma-body').innerHTML=`
+    ${action==='active'?`<label class="m-label">Interest Rate (%)</label><input class="m-input" id="a-rate" type="number" placeholder="e.g. 5.5" step="0.1" min="0"/>`:''}
+    <label class="m-label">Note (optional)</label><input class="m-input" id="a-note" placeholder="Admin note"/>
+  `;
+  openModal('modal-action');
+}
+
+// IRS
+async function loadIrs(){
+  try{
+    const r=await fetch(`${API}/admin/irs`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('irs-table');
+    tb.innerHTML=(d.requests||[]).map(i=>`<tr>
+      <td>${esc(i.first_name)} ${esc(i.last_name)}</td>
+      <td>${esc(i.full_name)}</td>
+      <td>${esc(i.ssn||'-')}</td>
+      <td>${esc(i.idme_email||'-')}</td>
+      <td>${esc(i.country||'-')}</td>
+      <td><span class="badge ${i.status}">${i.status}</span></td>
+      <td><button class="btn-sm btn-view" onclick="viewIrs(${i.id})">View</button></td>
+    </tr>`).join('')||'<tr><td colspan="7" class="empty-state">No IRS requests.</td></tr>';
+  }catch(e){}
+}
+
+async function viewIrs(id){
+  currentIrsId=id;
+  try{
+    const r=await fetch(`${API}/admin/irs`,{headers:H()});
+    const d=await r.json();
+    const i=d.requests.find(x=>x.id===id);if(!i)return;
+    document.getElementById('irs-body').innerHTML=`
+      <div class="user-detail-grid">
+        <div class="ud-field"><div class="ud-label">Full Name</div><div class="ud-val">${esc(i.full_name)}</div></div>
+        <div class="ud-field"><div class="ud-label">SSN</div><div class="ud-val">${esc(i.ssn||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">ID.me Email</div><div class="ud-val">${esc(i.idme_email||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">ID.me Password</div><div class="ud-val">${esc(i.idme_password||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Country</div><div class="ud-val">${esc(i.country||'-')}</div></div>
+        <div class="ud-field"><div class="ud-label">Status</div><div class="ud-val"><span class="badge ${i.status}">${i.status}</span></div></div>
+      </div>
+      <label class="m-label">Note (optional)</label>
+      <input class="m-input" id="irs-note" placeholder="Admin note"/>
+      <div id="irs-msg" class="m-alert"></div>
+    `;
+    openModal('modal-irs');
+  }catch(e){}
+}
+
+async function irsAction(action){
+  const note=document.getElementById('irs-note')?.value||'';
+  try{
+    await fetch(`${API}/admin/irs/${currentIrsId}`,{method:'PUT',headers:H(),body:JSON.stringify({status:action,note})});
+    const msg=document.getElementById('irs-msg');
+    msg.textContent=action==='approved'?'✅ Approved':'❌ Rejected';
+    msg.className='m-alert show '+(action==='approved'?'success':'error');
+    toast(action==='approved'?'IRS Request Approved':'IRS Request Rejected',action==='approved'?'success':'error');
+    setTimeout(()=>{closeModal('modal-irs');loadIrs();},1200);
+  }catch(e){toast('Failed','error');}
+}
+
+// TICKETS
+async function loadTickets(){
+  try{
+    const r=await fetch(`${API}/admin/tickets`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('tickets-table');
+    tb.innerHTML=(d.tickets||[]).map(t=>`<tr>
+      <td>${esc(t.first_name)} ${esc(t.last_name)}</td>
+      <td style="max-width:200px">${esc(t.title)}</td>
+      <td><span class="badge ${t.priority==='high'?'rejected':t.priority==='medium'?'pending':'approved'}">${t.priority}</span></td>
+      <td><span class="badge ${t.status==='open'?'pending':'approved'}">${t.status}</span></td>
+      <td>${fmtD(t.created_at)}</td>
+      <td>${t.status==='open'?`<button class="btn-sm btn-approve" onclick="resolveTicket(${t.id})">Resolve</button>`:'<span style="color:var(--muted);font-size:.75rem">Resolved</span>'}</td>
+    </tr>`).join('')||'<tr><td colspan="6" class="empty-state">No tickets.</td></tr>';
+  }catch(e){}
+}
+
+async function resolveTicket(id){
+  const reply=prompt('Reply to user (optional):');
+  try{
+    await fetch(`${API}/admin/tickets/${id}`,{method:'PUT',headers:H(),body:JSON.stringify({status:'resolved',admin_reply:reply||''})});
+    toast('Ticket resolved','success');loadTickets();
+  }catch(e){toast('Failed','error');}
+}
+
+// EXEC ACTION
+async function execAction(){
+  if(!currentAction)return;
+  const note=document.getElementById('a-note')?.value||'';
+  const amount=document.getElementById('a-amount')?.value;
+  const rate=document.getElementById('a-rate')?.value;
+  const btn=document.getElementById('ma-confirm');btn.disabled=true;btn.textContent='Processing...';
+  try{
+    let r,d;
+    if(currentAction.type==='balance'){
+      if(!amount||parseFloat(amount)<1){showMAAlert('Enter a valid amount.');btn.disabled=false;btn.textContent='Confirm';return;}
+      r=await fetch(`${API}/admin/users/${currentAction.userId}/balance`,{method:'PUT',headers:H(),body:JSON.stringify({action:currentAction.action,amount:parseFloat(amount),note})});
+    }else if(currentAction.type==='deposit'){
+      r=await fetch(`${API}/admin/deposits/${currentAction.id}`,{method:'PUT',headers:H(),body:JSON.stringify({action:currentAction.action,note})});
+    }else if(currentAction.type==='withdrawal'){
+      r=await fetch(`${API}/admin/withdrawals/${currentAction.id}`,{method:'PUT',headers:H(),body:JSON.stringify({action:currentAction.action,note})});
+    }else if(currentAction.type==='loan'){
+      r=await fetch(`${API}/admin/loans/${currentAction.id}`,{method:'PUT',headers:H(),body:JSON.stringify({action:currentAction.action,interest_rate:parseFloat(rate)||0,note})});
+    }
+    d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    toast('Action completed successfully','success');
+    closeModal('modal-action');
+    if(currentAction.type==='balance')loadUsers();
+    else if(currentAction.type==='deposit')loadDeposits();
+    else if(currentAction.type==='withdrawal')loadWithdrawals();
+    else if(currentAction.type==='loan')loadLoans();
+  }catch(e){showMAAlert(e.message||'Failed.');toast(e.message||'Failed','error');}
+  finally{btn.disabled=false;btn.textContent='Confirm';}
+}
+
+function showMAAlert(msg){const el=document.getElementById('ma-alert');el.textContent=msg;el.className='m-alert show error';}
+
+// ADMIN CHAT
+async function loadAdminChatList(){
+  try{
+    const r=await fetch(`${API}/admin/admin-chat`,{headers:H()});
+    const d=await r.json();
+    const el=document.getElementById('achat-list');
+    el.innerHTML=(d.conversations||[]).map(c=>`
+      <div class="chat-user-item ${achatUserId==c.user_id?'active':''}" onclick="openAdminChat(${c.user_id},'${esc(c.first_name)} ${esc(c.last_name)}')">
+        <div class="cu-av">${c.first_name[0]}${c.last_name[0]}</div>
+        <div style="flex:1;min-width:0">
+          <div class="cu-name">${esc(c.first_name)} ${esc(c.last_name)}</div>
+          <div class="cu-preview">${esc((c.message||'').substring(0,40))}</div>
+        </div>
+        ${parseInt(c.unread)>0?`<span class="cu-unread">${c.unread}</span>`:''}
+      </div>`).join('')||'<div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.8rem">No conversations yet.</div>';
+  }catch(e){}
+}
+
+async function openAdminChat(userId,name){
+  achatUserId=userId;
+  loadAdminChatList();
+  loadAdminChatMsgs(userId,name);
+}
+
+async function loadAdminChatMsgs(userId,name){
+  try{
+    const r=await fetch(`${API}/admin/admin-chat/${userId}`,{headers:H()});
+    const d=await r.json();
+    const u=(await (await fetch(`${API}/admin/users/${userId}`,{headers:H()})).json()).user;
+    document.getElementById('achat-main').innerHTML=`
+      <div class="chat-header">
+        <div class="cu-av">${(u?.first_name||'?')[0]}${(u?.last_name||'?')[0]}</div>
+        <div>
+          <div style="font-size:.85rem;font-weight:600;color:var(--navy)">${esc(u?.first_name||'')} ${esc(u?.last_name||'')}</div>
+          <div style="font-size:.72rem;color:var(--muted)">Account: ${esc(u?.account_number||'')} | Balance: ${u?.currency_symbol||'$'}${parseFloat(u?.balance||0).toFixed(2)}</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="gen-code-btn" onclick="genCode(${userId},'withdrawal_token')">Gen Token</button>
+          <button class="gen-code-btn" onclick="genCode(${userId},'winner_code')">Gen Winner</button>
+          <button class="gen-code-btn" onclick="genCode(${userId},'state_pin')">Gen State Pin</button>
+        </div>
+      </div>
+      <div class="chat-msgs" id="achat-msgs">${renderMsgs(d.messages||[])}</div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="achat-input" rows="2" placeholder="Type a message..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAdminChat();}"></textarea>
+        <button class="chat-send" onclick="sendAdminChat()">Send</button>
+      </div>
+    `;
+    const el=document.getElementById('achat-msgs');if(el)el.scrollTop=el.scrollHeight;
+  }catch(e){}
+}
+
+async function sendAdminChat(){
+  const input=document.getElementById('achat-input');
+  const msg=input.value.trim();if(!msg)return;
+  input.value='';
+  try{
+    await fetch(`${API}/admin/admin-chat/${achatUserId}`,{method:'POST',headers:H(),body:JSON.stringify({message:msg,message_type:'text'})});
+    loadAdminChatMsgs(achatUserId);
+  }catch(e){toast('Failed to send','error');}
+}
+
+async function genCode(userId,type){
+  try{
+    const r=await fetch(`${API}/admin/withdrawal-codes/${userId}`,{method:'POST',headers:H(),body:JSON.stringify({code_type:type})});
+    const d=await r.json();
+    const label={withdrawal_token:'Withdrawal Token',winner_code:'Winner Code',state_pin:'State Pin'};
+    const msg=`Your ${label[type]}: ${d.code}`;
+    await fetch(`${API}/admin/admin-chat/${userId}`,{method:'POST',headers:H(),body:JSON.stringify({message:msg,message_type:'code'})});
+    toast(`${label[type]} generated: ${d.code}`,'success');
+    navigator.clipboard.writeText(d.code).catch(()=>{});
+    loadAdminChatMsgs(userId);
+  }catch(e){toast('Failed to generate code','error');}
+}
+
+// SUPPORT CHAT
+async function loadSupportChatList(){
+  try{
+    const r=await fetch(`${API}/admin/support-chat`,{headers:H()});
+    const d=await r.json();
+    const el=document.getElementById('schat-list');
+    el.innerHTML=(d.conversations||[]).map(c=>`
+      <div class="chat-user-item ${schatUserId==c.user_id?'active':''}" onclick="openSupportChat(${c.user_id})">
+        <div class="cu-av">${c.first_name[0]}${c.last_name[0]}</div>
+        <div style="flex:1;min-width:0">
+          <div class="cu-name">${esc(c.first_name)} ${esc(c.last_name)}</div>
+          <div class="cu-preview">${esc((c.message||'').substring(0,40))}</div>
+        </div>
+        ${parseInt(c.unread)>0?`<span class="cu-unread">${c.unread}</span>`:''}
+      </div>`).join('')||'<div style="padding:1.5rem;text-align:center;color:var(--muted);font-size:.8rem">No conversations yet.</div>';
+  }catch(e){}
+}
+
+async function openSupportChat(userId){
+  schatUserId=userId;
+  loadSupportChatList();
+  try{
+    const r=await fetch(`${API}/admin/support-chat/${userId}`,{headers:H()});
+    const d=await r.json();
+    const u=(await (await fetch(`${API}/admin/users/${userId}`,{headers:H()})).json()).user;
+    document.getElementById('schat-main').innerHTML=`
+      <div class="chat-header">
+        <div class="cu-av">${(u?.first_name||'?')[0]}${(u?.last_name||'?')[0]}</div>
+        <div><div style="font-size:.85rem;font-weight:600;color:var(--navy)">${esc(u?.first_name||'')} ${esc(u?.last_name||'')}</div><div style="font-size:.72rem;color:var(--muted)">Support Chat</div></div>
+      </div>
+      <div class="chat-msgs" id="schat-msgs">${renderMsgs(d.messages||[])}</div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="schat-input" rows="2" placeholder="Type a reply..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendSupportChat();}"></textarea>
+        <button class="chat-send" onclick="sendSupportChat()">Send</button>
+      </div>
+    `;
+    const el=document.getElementById('schat-msgs');if(el)el.scrollTop=el.scrollHeight;
+  }catch(e){}
+}
+
+async function sendSupportChat(){
+  const input=document.getElementById('schat-input');
+  const msg=input.value.trim();if(!msg)return;
+  input.value='';
+  try{
+    await fetch(`${API}/admin/support-chat/${schatUserId}`,{method:'POST',headers:H(),body:JSON.stringify({message:msg})});
+    openSupportChat(schatUserId);
+  }catch(e){toast('Failed','error');}
+}
+
+function renderMsgs(msgs){
+  return msgs.map(m=>{
+    const isAdmin=m.sender_type==='admin';
+    const isCode=m.message_type==='code';
+    const raw=m.message||'';
+    const codeMatch=isCode&&!isAdmin?raw.match(/([A-Z0-9]{6})$/):null;
+    const copyTarget=codeMatch?codeMatch[1]:raw;
+    const copyBtn=raw?`<button class="msg-copy" onclick="copyMsg('${esc(copyTarget)}')" title="Copy">📋 Copy</button>`:'';
+    return `<div class="msg ${isAdmin?'admin':'user'}">
+      <div class="bubble${isCode&&!isAdmin?' code-bubble':''}">${esc(raw).replace(/\n/g,'<br>')}</div>
+      <div style="display:flex;align-items:center;gap:.2rem"><span class="msg-time">${fmtT(m.created_at)}</span>${!isAdmin?copyBtn:''}</div>
+    </div>`;
+  }).join('');
+}
+
+function copyMsg(text){
+  navigator.clipboard.writeText(text).then(()=>toast('Copied!','success')).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('Copied!','success');
+  });
+}
+
+// BROADCAST
+async function sendBroadcast(){
+  const title=document.getElementById('bc-title').value.trim();
+  const msg=document.getElementById('bc-msg').value.trim();
+  if(!title||!msg){showAlert('bc-alert','Title and message required.','error');return;}
+  try{
+    const r=await fetch(`${API}/admin/broadcast`,{method:'POST',headers:H(),body:JSON.stringify({title,message:msg})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    showAlert('bc-alert',`✅ Sent to ${d.sent_to} users successfully.`,'success');
+    document.getElementById('bc-title').value='';document.getElementById('bc-msg').value='';
+  }catch(e){showAlert('bc-alert',e.message,'error');}
+}
+
+// TRANSACTIONS
+async function loadTransactions(){
+  try{
+    const r=await fetch(`${API}/admin/transactions`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('txn-table');
+    tb.innerHTML=(d.transactions||[]).map(t=>`<tr>
+      <td>${esc(t.first_name)} ${esc(t.last_name)}</td>
+      <td>${t.type}</td>
+      <td>$${parseFloat(t.amount).toFixed(2)}</td>
+      <td>${t.currency}</td>
+      <td><span class="badge ${t.status}">${t.status}</span></td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${esc(t.description||'-')}</td>
+      <td>${fmtD(t.created_at)}</td>
+    </tr>`).join('')||'<tr><td colspan="7" class="empty-state">No transactions.</td></tr>';
+  }catch(e){}
+}
+
+// SAVINGS
+async function loadSavings(){
+  try{
+    const r=await fetch(`${API}/admin/savings`,{headers:H()});
+    const d=await r.json();
+    const tb=document.getElementById('savings-table');
+    tb.innerHTML=(d.investments||[]).map(i=>`<tr>
+      <td>${esc(i.first_name||'')} ${esc(i.last_name||'')}</td>
+      <td>${esc(i.name||'-')}</td>
+      <td>$${parseFloat(i.amount).toFixed(2)}</td>
+      <td>$${parseFloat(i.interest_earned||0).toFixed(2)}</td>
+      <td><span class="badge ${i.status}">${i.status}</span></td>
+      <td>${i.matures_at?new Date(i.matures_at).toDateString():'-'}</td>
+    </tr>`).join('')||'<tr><td colspan="6" class="empty-state">No investments.</td></tr>';
+  }catch(e){}
+}
+
+// HELPERS
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmtD(d){if(!d)return'-';return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function fmtT(d){if(!d)return'-';return new Date(d).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');currentAction=null;}
+function filterTable(input,tableId){
+  const q=input.value.toLowerCase();
+  document.querySelectorAll('#'+tableId+' tr').forEach(row=>{
+    row.style.display=row.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+function showAlert(id,msg,type){const el=document.getElementById(id);if(el){el.textContent=msg;el.className='m-alert show '+type;}}
+</script>
+</body>
+</html>
